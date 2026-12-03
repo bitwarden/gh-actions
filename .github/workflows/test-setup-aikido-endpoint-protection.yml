@@ -29,7 +29,8 @@ jobs:
       - name: Verify the test page doesn't report protection before the agent is installed
         run: |
           PAGE=$(curl -sS --max-time 15 https://device-protection.aikido.help/)
-          if grep -q "Device Protection Active" <<< "$PAGE"; then
+          echo "Test page title: $(grep -o '<title>[^<]*' <<< "$PAGE" | cut -c8- || true)"
+          if grep -qF '<meta name="aikido-device-protection" content="Protection Active"' <<< "$PAGE"; then
             echo "::error::Aikido's test page reports Device Protection as active before the agent is installed"
             exit 1
           fi

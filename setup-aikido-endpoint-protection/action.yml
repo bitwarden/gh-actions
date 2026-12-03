@@ -142,12 +142,15 @@ runs:
         fi
 
     # Uses Aikido's automated test page rather than fetching a flagged package, which logs a block event on every run.
+    # The proxy serves this page itself when protection is active. Aikido's own health checks grep for its meta tag,
+    # not the "Device Protection Active" string their docs suggest, which the page doesn't contain.
     - name: Verify Aikido Endpoint Protection
       if: ${{ steps.check.outputs.skip != 'true' }}
       shell: bash
       run: |
         PAGE=$(curl -sS --max-time 15 https://device-protection.aikido.help/)
-        if ! grep -q "Device Protection Active" <<< "$PAGE"; then
+        echo "Test page title: $(grep -o '<title>[^<]*' <<< "$PAGE" | cut -c8- || true)"
+        if ! grep -qF '<meta name="aikido-device-protection" content="Protection Active"' <<< "$PAGE"; then
           echo "::error::Aikido's test page doesn't report Device Protection as active"
           exit 1
         fi

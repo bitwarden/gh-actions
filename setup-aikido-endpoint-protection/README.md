@@ -34,7 +34,7 @@ steps:
 ## Behavior
 
 - The agent's proxy and CA settings are exported through `$GITHUB_ENV`, so every later step in the job (including `uses:` steps) sends its traffic through the agent. There is no need to source `/etc/profile.d/aikido-*.sh` yourself.
-- The action fails the job unless Aikido returns a 403 for its `safe-chain-test` package, so a broken install can't silently leave the job unprotected.
+- The action fails the job unless Aikido's [automated test page](https://help.aikido.dev/aikido-device-protection/miscellaneous-aikido-endpoint/how-to-test-device-protection#automated-test) reports Device Protection as active, so a broken install can't silently leave the job unprotected.
 - A package manager cache restored before installs (for example `actions/setup-node` with `cache: "npm"`) bypasses Aikido, because cached packages are installed from disk without going through the proxy. Don't enable package manager caching in jobs that rely on this action.
 - On fork pull requests the Azure inputs are empty because forks can't read secrets. The action logs a warning and skips. Empty Azure inputs in any other context fail the job.
 - Only Linux X64 runners are supported.

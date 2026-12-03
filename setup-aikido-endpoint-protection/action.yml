@@ -141,14 +141,14 @@ runs:
           echo "$CHANGED" >> "$GITHUB_ENV"
         fi
 
+    # Uses Aikido's automated test page rather than fetching a flagged package, which logs a block event on every run.
     - name: Verify Aikido Endpoint Protection
       if: ${{ steps.check.outputs.skip != 'true' }}
       shell: bash
       run: |
-        STATUS=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 \
-          https://registry.npmjs.org/safe-chain-test/-/safe-chain-test-0.0.1-security.tgz)
-        if [[ "$STATUS" != "403" ]]; then
-          echo "::error::Expected Aikido to block the safe-chain-test package (403), got $STATUS"
+        PAGE=$(curl -sS --max-time 15 https://device-protection.aikido.help/)
+        if ! grep -q "Device Protection Active" <<< "$PAGE"; then
+          echo "::error::Aikido's test page doesn't report Device Protection as active"
           exit 1
         fi
-        echo "Aikido Endpoint Protection is blocking flagged packages"
+        echo "Aikido Endpoint Protection is active"

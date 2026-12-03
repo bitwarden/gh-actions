@@ -30,7 +30,7 @@ jobs:
         run: |
           PAGE=$(curl -sS --max-time 15 https://device-protection.aikido.help/)
           echo "Test page title: $(grep -o '<title>[^<]*' <<< "$PAGE" | cut -c8- || true)"
-          if grep -qF '<meta name="aikido-device-protection" content="Protection Active"' <<< "$PAGE"; then
+          if grep -qF 'content="Protection Active"' <<< "$PAGE"; then
             echo "::error::Aikido's test page reports Device Protection as active before the agent is installed"
             exit 1
           fi

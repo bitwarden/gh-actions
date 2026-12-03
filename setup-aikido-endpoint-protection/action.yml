@@ -141,18 +141,14 @@ runs:
           echo "$CHANGED" >> "$GITHUB_ENV"
         fi
 
-    # Uses Aikido's automated test page rather than fetching a flagged package, which logs a block event on every run.
-    # The proxy serves this page itself when protection is active. Aikido's own health checks grep for the
-    # content value of its meta tag, not the "Device Protection Active" string their docs suggest, which the
-    # page doesn't contain. Matching only the value keeps the check working if the tag's attributes are reordered.
+    # Uses Aikido's ping endpoint rather than fetching a flagged package, which logs a block event on every run.
+    # The proxy answers /ping with a 200 when protection is active. Without the proxy, Aikido's server returns a 404.
     - name: Verify Aikido Endpoint Protection
       if: ${{ steps.check.outputs.skip != 'true' }}
       shell: bash
       run: |
-        PAGE=$(curl -sS --max-time 15 https://device-protection.aikido.help/)
-        echo "Test page title: $(grep -o '<title>[^<]*' <<< "$PAGE" | cut -c8- || true)"
-        if ! grep -qF 'content="Protection Active"' <<< "$PAGE"; then
-          echo "::error::Aikido's test page doesn't report Device Protection as active"
+        if ! curl -sSf -o /dev/null --max-time 15 https://device-protection.aikido.help/ping; then
+          echo "::error::Aikido's ping endpoint doesn't report Device Protection as active"
           exit 1
         fi
         echo "Aikido Endpoint Protection is active"

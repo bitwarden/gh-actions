@@ -141,14 +141,14 @@ runs:
           echo "$CHANGED" >> "$GITHUB_ENV"
         fi
 
+    # Uses Aikido's ping endpoint rather than fetching a flagged package, which logs a block event on every run.
+    # The proxy answers /ping with a 200 when protection is active. Without the proxy, Aikido's server returns a 404.
     - name: Verify Aikido Endpoint Protection
       if: ${{ steps.check.outputs.skip != 'true' }}
       shell: bash
       run: |
-        STATUS=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 \
-          https://registry.npmjs.org/safe-chain-test/-/safe-chain-test-0.0.1-security.tgz)
-        if [[ "$STATUS" != "403" ]]; then
-          echo "::error::Expected Aikido to block the safe-chain-test package (403), got $STATUS"
+        if ! curl -sSf -o /dev/null --max-time 15 https://device-protection.aikido.help/ping; then
+          echo "::error::Aikido's ping endpoint doesn't report Device Protection as active"
           exit 1
         fi
-        echo "Aikido Endpoint Protection is blocking flagged packages"
+        echo "Aikido Endpoint Protection is active"

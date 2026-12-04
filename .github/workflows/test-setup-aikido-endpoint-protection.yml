@@ -25,6 +25,16 @@ jobs:
         with:
           persist-credentials: false
 
+      # Without this, the action's check would pass on a runner where the ping endpoint always returns a 200.
+      - name: Verify the ping endpoint doesn't report protection before the agent is installed
+        run: |
+          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 https://device-protection.aikido.help/ping)
+          if [[ "$STATUS" != "404" ]]; then
+            echo "::error::Expected Aikido's ping endpoint to return 404 before the agent is installed, got $STATUS"
+            exit 1
+          fi
+          echo "Device Protection is not active yet, as expected"
+
       - name: Run action
         uses: ./setup-aikido-endpoint-protection
         with:

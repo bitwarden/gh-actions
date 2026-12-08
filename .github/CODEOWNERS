@@ -25,3 +25,4 @@ setup-aikido-endpoint-protection/ @bitwarden/team-appsec @bitwarden/dept-bre
 .github/workflows/org-validate-ai.yml @bitwarden/team-ai-sme
 .github/workflows/respond.yml @bitwarden/team-ai-sme
 .github/workflows/review-code.yml @bitwarden/team-ai-sme
+run-code-review/ @bitwarden/team-ai-sme

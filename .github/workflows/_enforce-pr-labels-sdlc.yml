@@ -8,7 +8,7 @@ on:
         description: 'JSON label array for testing (e.g. [{"name":"t:bug"}]). Skips event context when provided.'
         required: false
         type: string
-        default: ''
+        default: ""
 
 permissions: {}
 
@@ -36,24 +36,34 @@ jobs:
 
       - name: Enforce exactly one Change Type (t:*) label
         env:
-          _PR_ACTION: ${{ inputs.test_pr_labels_json != '' && 'labeled' || github.event.action }}
-          _PR_LABELS: ${{ inputs.test_pr_labels_json != '' && inputs.test_pr_labels_json || toJSON(github.event.pull_request.labels) }}
+          _TEST_PR_LABELS: ${{ inputs.test_pr_labels_json }}
           _REPO: ${{ github.repository }}
           _PR_NUMBER: ${{ github.event.pull_request.number }}
+          _MAX_ATTEMPTS: 9
+          _RETRY_DELAY_SECONDS: 5
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$_PR_ACTION" = "opened" ] || [ "$_PR_ACTION" = "reopened" ]; then
-            echo "⏳ Waiting 15s for labeler to run..."
-            sleep 15
-            _PR_LABELS=$(gh api "repos/$_REPO/pulls/$_PR_NUMBER" --jq '.labels')
-            echo "Labels fetched from PR: $_PR_LABELS"
-          fi
-          _IGNORE_FOR_RELEASE_LABEL=$(echo "$_PR_LABELS" | jq 'any(.[]; .name == "ignore-for-release")')
+          _ATTEMPT=1
+          while true; do
+            if [ -n "$_TEST_PR_LABELS" ]; then
+              _PR_LABELS="$_TEST_PR_LABELS"
+            else
+              _PR_LABELS=$(gh api "repos/$_REPO/pulls/$_PR_NUMBER" --jq '.labels')
+            fi
+            _IGNORE_FOR_RELEASE_LABEL=$(echo "$_PR_LABELS" | jq 'any(.[]; .name == "ignore-for-release")')
+            _T_LABEL_COUNT=$(echo "$_PR_LABELS" | jq '[.[] | select(.name | startswith("t:"))] | length')
+            if [ "$_IGNORE_FOR_RELEASE_LABEL" = "true" ] || [ "$_T_LABEL_COUNT" != "0" ] || [ -n "$_TEST_PR_LABELS" ] || [ "$_ATTEMPT" -ge "$_MAX_ATTEMPTS" ]; then
+              break
+            fi
+            echo "⏳ No Change Type (t:*) label yet, waiting ${_RETRY_DELAY_SECONDS}s for labeler (attempt $_ATTEMPT/$_MAX_ATTEMPTS)..."
+            sleep "$_RETRY_DELAY_SECONDS"
+            _ATTEMPT=$((_ATTEMPT + 1))
+          done
+          echo "Labels on PR: $_PR_LABELS"
           if [ "$_IGNORE_FOR_RELEASE_LABEL" = "true" ]; then
             echo "⏭️ Skipping type label check - \`ignore-for-release\` label present" | tee -a $GITHUB_STEP_SUMMARY
             exit 0
           fi
-          _T_LABEL_COUNT=$(echo "$_PR_LABELS" | jq '[.[] | select(.name | startswith("t:"))] | length')
           case "$_T_LABEL_COUNT" in
             1)
               echo "✅ PR has exactly one Change Type (t:*) label" | tee -a $GITHUB_STEP_SUMMARY

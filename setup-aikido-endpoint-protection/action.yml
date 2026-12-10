@@ -90,24 +90,36 @@ runs:
 
     # The agent writes its proxy and CA settings to /etc/profile.d, which step shells never read.
     # Export whatever those files add or change so every later step in the job picks them up.
-    # On the L7 datapath the daemon can write aikido-proxy.sh after it reports healthy, so fall back
-    # to the proxy.addr.txt file the agent's own health check reads.
+    # The agent can report healthy before it has written all of its drop-ins. Exporting then can miss
+    # aikido-node-certs.sh, which leaves npm without NODE_EXTRA_CA_CERTS. Wait until its config says
+    # setup completed, as Aikido's own GitHub Action does.
     - name: Export Aikido proxy environment
       if: ${{ steps.check.outputs.skip != 'true' }}
       shell: bash
       run: |
         RUN_DIR=/var/lib/aikidosecurity/endpoint-protection/run
+        LOG_DIR=/var/log/aikidosecurity/endpoint-protection
+
+        READY=false
+        for _ in $(seq 1 60); do
+          if [[ -f /etc/profile.d/aikido-proxy.sh ]] &&
+            sudo grep -Eq '"setup_completed"[[:space:]]*:[[:space:]]*true' "$RUN_DIR/config.json" 2>/dev/null; then
+            READY=true
+            break
+          fi
+          sleep 1
+        done
+        if [[ "$READY" != "true" ]]; then
+          echo "::group::Agent logs (last 100 lines)"
+          sudo tail -n 100 "$LOG_DIR/endpoint-protection.log" "$LOG_DIR/endpoint-protection.err" || true
+          echo "::endgroup::"
+          echo "::error::The agent reported healthy but didn't finish setup within 60 seconds"
+          exit 1
+        fi
+
         MODE=$(sudo jq -r '.proxy_mode // "l4"' "$RUN_DIR/config.json")
         echo "Aikido datapath: $MODE"
-
-        if [[ "$MODE" == "l7" ]]; then
-          for _ in $(seq 1 20); do
-            if [[ -f /etc/profile.d/aikido-proxy.sh ]] || sudo test -s "$RUN_DIR/proxy.addr.txt"; then
-              break
-            fi
-            sleep 1
-          done
-        else
+        if [[ "$MODE" != "l7" ]]; then
           echo "::warning::Aikido is using the $MODE datapath instead of the L7 proxy that container mode selects"
         fi
 
@@ -119,27 +131,27 @@ runs:
             # shellcheck source=/dev/null
             . "$f"
           done
-
-          if [[ "$MODE" == "l7" && -z "${HTTPS_PROXY:-}" ]]; then
-            ADDR=$(sudo cat "$RUN_DIR/proxy.addr.txt" 2>/dev/null | tr -d '[:space:]')
-            if [[ -z "$ADDR" ]]; then
-              echo "::error::Neither /etc/profile.d/aikido-proxy.sh nor $RUN_DIR/proxy.addr.txt gave an L7 proxy address"
-              exit 1
-            fi
-            export http_proxy="http://$ADDR" https_proxy="http://$ADDR"
-            export HTTP_PROXY="http://$ADDR" HTTPS_PROXY="http://$ADDR"
-            export no_proxy="localhost,127.0.0.1,::1" NO_PROXY="localhost,127.0.0.1,::1"
-          fi
-
           env | sort > "$AFTER"
         )
         CHANGED=$(comm -13 <(env | sort) "$AFTER" | { grep -v '^_=' || true; })
         rm -f "$AFTER"
 
-        echo "Exporting to later steps: $(cut -d= -f1 <<< "$CHANGED" | paste -sd' ' -)"
-        if [[ -n "$CHANGED" ]]; then
-          echo "$CHANGED" >> "$GITHUB_ENV"
+        # A missing variable sends that tool's traffic around the proxy or fails its TLS checks.
+        if [[ "$MODE" == "l7" ]]; then
+          for VAR in HTTPS_PROXY NODE_EXTRA_CA_CERTS; do
+            if ! grep -q "^$VAR=" <<< "$CHANGED"; then
+              echo "::error::The agent's /etc/profile.d drop-ins didn't set $VAR"
+              exit 1
+            fi
+          done
         fi
+
+        # Cargo's built-in git client fails with HTTP/2 stream errors through the L7 proxy, so
+        # git dependencies are fetched with the git CLI instead.
+        CHANGED=$(printf '%s\n%s\n' "$CHANGED" "CARGO_NET_GIT_FETCH_WITH_CLI=true" | sed '/^$/d')
+
+        echo "Exporting to later steps: $(cut -d= -f1 <<< "$CHANGED" | paste -sd' ' -)"
+        echo "$CHANGED" >> "$GITHUB_ENV"
 
     # Uses Aikido's ping endpoint rather than fetching a flagged package, which logs a block event on every run.
     # The proxy answers /ping with a 200 when protection is active. Without the proxy, Aikido's server returns a 404.

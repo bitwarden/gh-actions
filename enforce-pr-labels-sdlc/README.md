@@ -9,7 +9,7 @@ The `_enforce-pr-labels-sdlc.yml` reusable workflow enforces labeling requiremen
 - **Banned Label Enforcement**: Fails immediately if `hold` or `needs-qa` labels are present on the PR
 - **Change Type Enforcement**: Ensures every PR has exactly one `t:*` label before merging
 - **Live Labels**: Reads labels from the GitHub API on every run instead of the event payload, so runs started before the labeler finished and re-runs of failed checks see the current labels
-- **Labeler Grace Period**: If no `t:*` label is present, re-checks every 5 seconds for up to 45 seconds to give automated labelers time to apply one
+- **Labeler Grace Period**: If no `t:*` label is present, re-checks every 5 seconds for up to 40 seconds to give automated labelers time to apply one
 - **Release Escape Hatch**: PRs labeled `ignore-for-release` skip the Change Type check entirely
 - **Automatic Triggering**: Runs on all relevant PR events: `labeled`, `unlabeled`, `opened`, `reopened`, `edited`, `synchronize`
 
@@ -55,6 +55,7 @@ flowchart TB
     end
 
     subgraph BannedCheck["Step 1: Banned Labels"]
+        B0[Fetch current labels via gh CLI]
         B1{hold label<br/>present?}
         B2{needs-qa label<br/>present?}
         B3[✅ No banned labels]
@@ -65,7 +66,7 @@ flowchart TB
     subgraph TypeCheck["Step 2: Change Type Label"]
         C1[Fetch current labels via gh CLI]
         C2{ignore-for-release present<br/>or t:* label found?}
-        C3[⏳ Wait 5s, up to 45s total]
+        C3[⏳ Wait 5s, up to 40s total]
         C4{ignore-for-release<br/>label present?}
         C5[⏭️ Skip type check]
         C6{Count of t:* labels}
@@ -78,7 +79,8 @@ flowchart TB
         D1[✅ PR passes label enforcement]
     end
 
-    A --> B1
+    A --> B0
+    B0 --> B1
     B1 -->|Yes| B4
     B1 -->|No| B2
     B2 -->|Yes| B5
@@ -132,7 +134,7 @@ flowchart TB
 ### "PR is missing a Change Type (t:\*) label" error
 
 - Add exactly one `t:*` label to the PR (e.g. `t:bug`, `t:enhancement`)
-- The workflow waits up to 45 seconds for an automated labeler — if the labeler did not apply a label, add one manually
+- The workflow waits up to 40 seconds for an automated labeler — if the labeler did not apply a label, add one manually
 - Re-running the failed check is enough once a label is present, because each run reads the current labels from the API
 - If the PR should be excluded from release tracking entirely, add the `ignore-for-release` label
 

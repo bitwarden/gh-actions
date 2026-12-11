@@ -100,12 +100,15 @@ runs:
         RUN_DIR=/var/lib/aikidosecurity/endpoint-protection/run
         LOG_DIR=/var/log/aikidosecurity/endpoint-protection
 
+        # Only the L7 datapath writes aikido-proxy.sh, so L4 doesn't wait for it.
         READY=false
         for _ in $(seq 1 60); do
-          if [[ -f /etc/profile.d/aikido-proxy.sh ]] &&
-            sudo grep -Eq '"setup_completed"[[:space:]]*:[[:space:]]*true' "$RUN_DIR/config.json" 2>/dev/null; then
-            READY=true
-            break
+          if sudo grep -Eq '"setup_completed"[[:space:]]*:[[:space:]]*true' "$RUN_DIR/config.json" 2>/dev/null; then
+            MODE=$(sudo jq -r '.proxy_mode // "l4"' "$RUN_DIR/config.json")
+            if [[ "$MODE" != "l7" || -f /etc/profile.d/aikido-proxy.sh ]]; then
+              READY=true
+              break
+            fi
           fi
           sleep 1
         done
@@ -117,7 +120,6 @@ runs:
           exit 1
         fi
 
-        MODE=$(sudo jq -r '.proxy_mode // "l4"' "$RUN_DIR/config.json")
         echo "Aikido datapath: $MODE"
         if [[ "$MODE" != "l7" ]]; then
           echo "::warning::Aikido is using the $MODE datapath instead of the L7 proxy that container mode selects"

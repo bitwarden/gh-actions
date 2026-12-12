@@ -209,7 +209,7 @@ runs:
       id: components
       if: steps.changed-files.outputs.has_components == 'true'
       continue-on-error: true
-      uses: anthropics/claude-code-action@79726e053e92242dd7646f03bbe761ca2a2a6aa6 # v1.0.293
+      uses: anthropics/claude-code-action@55f40d5a5f8e26ab89392273c9ba4aa91db07a19 # v1.0.295
       with:
         anthropic_api_key: ${{ steps.get-kv-secrets.outputs.ANTHROPIC-CODE-REVIEW-API-KEY }}
         plugin_marketplaces: |

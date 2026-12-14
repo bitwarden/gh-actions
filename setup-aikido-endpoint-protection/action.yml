@@ -69,8 +69,9 @@ runs:
       shell: bash
       env:
         AIKIDO_TOKEN: ${{ steps.get-kv-secrets.outputs.AIKIDO-ENDPOINT-TOKEN }}
-        # DIAGNOSTIC: no AIKIDO_CONTAINER, so the agent picks its default (L4) datapath.
-        AIKIDO_CI_CD: "1"
+        # DIAGNOSTIC: headless mode, which the installer documents as L4. AIKIDO_CI_CD is an alias for
+        # container mode, so it is left out too.
+        AIKIDO_HEADLESS: "1"
         _AIKIDO_ENDPOINT_VERSION: v1.10.49
         _AIKIDO_ENDPOINT_SHA256: 5826bb1f16c1ea0099ea50f782e1c45f5f564cba67d26eecc421b38aa41c6179
       run: |
@@ -83,7 +84,7 @@ runs:
         curl -fsSL --proto '=https' -o "$DEB" \
           "https://github.com/AikidoSec/safechain-internals/releases/download/${_AIKIDO_ENDPOINT_VERSION}/EndpointProtection-amd64.deb"
         echo "${_AIKIDO_ENDPOINT_SHA256}  ${DEB}" | sha256sum --check --strict
-        sudo --preserve-env=AIKIDO_TOKEN,AIKIDO_CONTAINER,AIKIDO_CI_CD \
+        sudo --preserve-env=AIKIDO_TOKEN,AIKIDO_HEADLESS \
           apt-get install -y --no-install-recommends "$DEB"
         rm -f "$DEB"
         sudo aikido-endpoint-protection-start --wait-for-healthy

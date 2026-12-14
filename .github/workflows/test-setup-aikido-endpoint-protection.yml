@@ -47,7 +47,9 @@ jobs:
           azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
 
+      # DIAGNOSTIC: L4 sets no proxy variables, so report instead of failing.
       - name: Verify proxy environment is exported to later steps
+        continue-on-error: true
         run: |
           for VAR in HTTPS_PROXY NODE_EXTRA_CA_CERTS CARGO_NET_GIT_FETCH_WITH_CLI; do
             if [[ -z "${!VAR:-}" ]]; then
@@ -73,6 +75,19 @@ jobs:
       - name: Diagnose a large git fetch through the proxy
         working-directory: ${{ runner.temp }}
         run: |
+          echo "::group::Datapath and interception"
+          sudo jq '{proxy_mode, setup_completed}' /var/lib/aikidosecurity/endpoint-protection/run/config.json || true
+          ls -la /etc/profile.d/aikido-* || true
+          env | grep -iE '^(https?|no)_proxy=' || echo "no proxy variables set"
+          for host in github.com registry.npmjs.org; do
+            echo -n "$host issuer: "
+            echo | openssl s_client -connect "$host:443" -servername "$host" 2>/dev/null | openssl x509 -noout -issuer || true
+          done
+          sudo nft list ruleset 2>/dev/null | grep -iE 'aikido|redirect|tproxy|7654|table' | head -n 20 || true
+          sudo iptables -t nat -S 2>/dev/null | grep -viE 'docker' | head -n 20 || true
+          sudo iptables -t mangle -S 2>/dev/null | head -n 20 || true
+          echo "::endgroup::"
+
           echo "| Variant | Result | Seconds | Last progress |" >> "$GITHUB_STEP_SUMMARY"
           echo "| --- | --- | --- | --- |" >> "$GITHUB_STEP_SUMMARY"
 

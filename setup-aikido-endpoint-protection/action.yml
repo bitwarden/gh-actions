@@ -69,7 +69,7 @@ runs:
       shell: bash
       env:
         AIKIDO_TOKEN: ${{ steps.get-kv-secrets.outputs.AIKIDO-ENDPOINT-TOKEN }}
-        AIKIDO_CONTAINER: "1"
+        # DIAGNOSTIC: no AIKIDO_CONTAINER, so the agent picks its default (L4) datapath.
         AIKIDO_CI_CD: "1"
         _AIKIDO_ENDPOINT_VERSION: v1.10.49
         _AIKIDO_ENDPOINT_SHA256: 5826bb1f16c1ea0099ea50f782e1c45f5f564cba67d26eecc421b38aa41c6179

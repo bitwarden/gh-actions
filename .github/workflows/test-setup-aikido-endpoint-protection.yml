@@ -67,38 +67,55 @@ jobs:
           cargo fetch
 
       # DIAGNOSTIC, to be removed before merge. Fetching bitwarden/clients (directory-connector's
-      # Cargo git dependency) failed about 10 seconds in through the proxy. This compares four ways
-      # of fetching the same commit and never fails the job.
+      # Cargo git dependency) fails partway through the proxy. This records how much arrived before
+      # each failure, brackets the size with smaller repos, and dumps the agent's logs. It never
+      # fails the job.
       - name: Diagnose a large git fetch through the proxy
         working-directory: ${{ runner.temp }}
         run: |
-          _URL=https://github.com/bitwarden/clients
-          _REV=00cf24972d944638bbd1adc00a0ae3eeabb6eb9a
-          echo "| Variant | Result | Seconds |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| --- | --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Variant | Result | Seconds | Last progress |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| --- | --- | --- | --- |" >> "$GITHUB_STEP_SUMMARY"
 
           attempt() {
-            local name="$1"
-            shift
+            local name="$1" url="$2" ref="$3"
+            shift 3
             rm -rf git-diagnostic
             git init -q git-diagnostic
-            local start=$SECONDS result
-            if (cd git-diagnostic && "$@" fetch --no-tags "$_URL" "$_REV") > git-diagnostic.log 2>&1; then
+            local start=$SECONDS result progress
+            if (cd git-diagnostic && "$@" fetch --progress --no-tags "$url" "$ref") > git-diagnostic.log 2>&1; then
               result=ok
             else
               result=failed
             fi
+            progress=$(tr '\r' '\n' < git-diagnostic.log | grep -E 'Receiving objects' | tail -n 1 | sed 's/^remote: //')
             echo "::group::$name: $result after $((SECONDS - start))s"
-            tail -n 5 git-diagnostic.log
+            echo "$progress"
+            tr '\r' '\n' < git-diagnostic.log | grep -vE 'Receiving objects|Counting objects|Compressing objects|Enumerating objects' | tail -n 8
             echo "::endgroup::"
-            echo "| $name | $result | $((SECONDS - start)) |" >> "$GITHUB_STEP_SUMMARY"
+            echo "| $name | $result | $((SECONDS - start)) | ${progress:-none} |" >> "$GITHUB_STEP_SUMMARY"
             rm -rf git-diagnostic git-diagnostic.log
           }
 
-          attempt "through proxy (default)" git
-          attempt "through proxy, HTTP/1.1" git -c http.version=HTTP/1.1
-          attempt "git config bypasses proxy for github.com" git -c http.https://github.com/.proxy=
-          attempt "proxy variables unset (control)" env -u HTTPS_PROXY -u https_proxy -u HTTP_PROXY -u http_proxy git
+          _CLIENTS=https://github.com/bitwarden/clients
+          _REV=00cf24972d944638bbd1adc00a0ae3eeabb6eb9a
+          attempt "clients via proxy, run 1" "$_CLIENTS" "$_REV" git
+          attempt "clients via proxy, run 2" "$_CLIENTS" "$_REV" git
+          attempt "android via proxy" https://github.com/bitwarden/android HEAD git
+          attempt "server via proxy" https://github.com/bitwarden/server HEAD git
+          attempt "clients bypassing proxy (size reference)" "$_CLIENTS" "$_REV" git -c http.https://github.com/.proxy=
+
+          echo "::group::Agent log files"
+          sudo find /var/log/aikidosecurity /var/lib/aikidosecurity -type f -name "*.log*" -o -type f -name "*.err" | sort || true
+          echo "::endgroup::"
+          for f in $(sudo find /var/log/aikidosecurity /var/lib/aikidosecurity -type f \( -name "*.log*" -o -name "*.err" \) 2>/dev/null); do
+            echo "::group::Errors and git lines in $f"
+            sudo grep -aiE 'error|warn|limit|timeout|reset|git|upload-pack|abort|too large|exceed' "$f" | tail -n 120 || true
+            echo "::endgroup::"
+          done
+          echo "::group::Aikido systemd units and journal"
+          systemctl list-units --all --no-pager | grep -i aikido || true
+          sudo journalctl --no-pager --since "-15min" | grep -aiE 'aikido|safechain' | grep -aiE 'error|warn|limit|timeout|reset|git|abort|exceed' | tail -n 120 || true
+          echo "::endgroup::"
 
       - name: Verify npm is blocked from installing a flagged package
         working-directory: ${{ runner.temp }}

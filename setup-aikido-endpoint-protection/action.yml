@@ -71,8 +71,8 @@ runs:
         AIKIDO_TOKEN: ${{ steps.get-kv-secrets.outputs.AIKIDO-ENDPOINT-TOKEN }}
         AIKIDO_CONTAINER: "1"
         AIKIDO_CI_CD: "1"
-        _AIKIDO_ENDPOINT_VERSION: v1.10.20
-        _AIKIDO_ENDPOINT_SHA256: 224db25c1d0004d12f68048aa7df7868d3b52643a137e6368ee94cf287b7af3e
+        _AIKIDO_ENDPOINT_VERSION: v1.10.49
+        _AIKIDO_ENDPOINT_SHA256: 5826bb1f16c1ea0099ea50f782e1c45f5f564cba67d26eecc421b38aa41c6179
       run: |
         if [[ -z "$AIKIDO_TOKEN" ]]; then
           echo "::error::AIKIDO-ENDPOINT-TOKEN is empty in the Key Vault"

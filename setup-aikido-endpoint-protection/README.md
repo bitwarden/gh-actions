@@ -34,6 +34,9 @@ steps:
 ## Behavior
 
 - The agent's proxy and CA settings are exported through `$GITHUB_ENV`, so every later step in the job (including `uses:` steps) sends its traffic through the agent. There is no need to source `/etc/profile.d/aikido-*.sh` yourself.
+- The agent can report healthy before it has written all of its settings, so the action waits up to 60 seconds for the agent to finish setup before exporting them. On the L7 proxy it fails the job if `HTTPS_PROXY` or `NODE_EXTRA_CA_CERTS` is missing.
+- The action also exports `CARGO_NET_GIT_FETCH_WITH_CLI=true`. Cargo's built-in git client fails with HTTP/2 stream errors through the proxy, so Cargo git dependencies are fetched with the git CLI.
+- Jobs that run in a `container:` aren't supported. The action needs `sudo`, `jq` and the Azure CLI, which most container images don't have.
 - The action fails the job unless Aikido's `https://device-protection.aikido.help/ping` endpoint returns a 200, which it only does when Device Protection is active. A broken install can't silently leave the job unprotected.
 - A package manager cache restored before installs (for example `actions/setup-node` with `cache: "npm"`) bypasses Aikido, because cached packages are installed from disk without going through the proxy. Don't enable package manager caching in jobs that rely on this action.
 - On fork pull requests the Azure inputs are empty because forks can't read secrets. The action logs a warning and skips. Empty Azure inputs in any other context fail the job.

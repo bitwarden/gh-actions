@@ -4,18 +4,18 @@
 #
 # https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 
-# BRE for all changes.
-* @bitwarden/dept-bre
+# Build Tooling and Release Tooling for all changes.
+* @bitwarden/team-build-tooling @bitwarden/team-release-tooling
 
 # Docker-related files
-**/Dockerfile @bitwarden/team-appsec @bitwarden/dept-bre
-**/*.dockerignore @bitwarden/team-appsec @bitwarden/dept-bre
-**/entrypoint.sh @bitwarden/team-appsec @bitwarden/dept-bre
-**/docker-compose.yml @bitwarden/team-appsec @bitwarden/dept-bre
+**/Dockerfile @bitwarden/team-appsec @bitwarden/team-build-tooling
+**/*.dockerignore @bitwarden/team-appsec @bitwarden/team-build-tooling
+**/entrypoint.sh @bitwarden/team-appsec @bitwarden/team-build-tooling
+**/docker-compose.yml @bitwarden/team-appsec @bitwarden/team-build-tooling
 
 # Supply chain tooling
-setup-aikido-endpoint-protection/ @bitwarden/team-appsec @bitwarden/dept-bre
-.github/workflows/test-setup-aikido-endpoint-protection.yml @bitwarden/team-appsec @bitwarden/dept-bre
+setup-aikido-endpoint-protection/ @bitwarden/team-appsec @bitwarden/team-build-tooling
+.github/workflows/test-setup-aikido-endpoint-protection.yml @bitwarden/team-appsec @bitwarden/team-build-tooling
 
 # Claude related files
 .claude/ @bitwarden/team-ai-sme

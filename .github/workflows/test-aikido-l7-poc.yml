@@ -1,0 +1,58 @@
+# TEMPORARY, to be removed before merge. Validates the proof of concept for Aikido. It matches
+# aikido-l7-git-limit-poc.yml except that the token comes from Key Vault instead of a secret.
+name: Validate Aikido L7 git fetch limit PoC
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/aikido-poc/**"
+      - ".github/workflows/test-aikido-l7-poc.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  poc:
+    name: PoC - ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Log in to Azure
+        uses: bitwarden/gh-actions/azure-login@main
+        with:
+          subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          tenant_id: ${{ secrets.AZURE_TENANT_ID }}
+          client_id: ${{ secrets.AZURE_CLIENT_ID }}
+
+      - name: Get Azure Key Vault secrets
+        id: get-kv-secrets
+        uses: bitwarden/gh-actions/get-keyvault-secrets@main
+        with:
+          keyvault: gh-org-bitwarden
+          secrets: "AIKIDO-ENDPOINT-TOKEN"
+
+      - name: Log out from Azure
+        uses: bitwarden/gh-actions/azure-logout@main
+
+      - name: Install Aikido Device Protection
+        uses: AikidoSec/safechain-internals/github-action-setup@a5b30216fc7bb3e418bf3e6437478a38ecb9268d # action-v1
+        with:
+          token: ${{ steps.get-kv-secrets.outputs.AIKIDO-ENDPOINT-TOKEN }}
+          self-check: "true"
+
+      - name: Run proof of concept
+        run: bash .github/aikido-poc/poc.sh

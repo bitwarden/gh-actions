@@ -21,6 +21,10 @@
     "*": "prettier --cache --write --ignore-unknown"
   },
   "scripts": {
-    "prepare": "husky install"
+    "prepare": "husky"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22"
   }
 }

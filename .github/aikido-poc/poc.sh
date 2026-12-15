@@ -69,6 +69,8 @@ fetch() {
     outcome=FAILED
   fi
   progress=$(tr '\r' '\n' < "$log" | grep -E 'Receiving objects' | tail -n 1)
+  # git's progress line has a | in it, which is the field separator below.
+  progress="${progress//|/,}"
   echo "$outcome after $((SECONDS - start))s"
   echo "$progress"
   tr '\r' '\n' < "$log" | grep -E '^(error|fatal)' || true

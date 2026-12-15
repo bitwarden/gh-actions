@@ -26,11 +26,6 @@ jobs:
         os: [ubuntu-24.04, ubuntu-24.04-arm]
 
     steps:
-      - name: Check out repo
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          persist-credentials: false
-
       - name: Log in to Azure
         uses: bitwarden/gh-actions/azure-login@main
         with:
@@ -53,6 +48,11 @@ jobs:
         with:
           token: ${{ steps.get-kv-secrets.outputs.AIKIDO-ENDPOINT-TOKEN }}
           self-check: "true"
+
+      - name: Check out repo
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
 
       - name: Run proof of concept
         run: bash .github/aikido-poc/poc.sh

@@ -15,13 +15,14 @@ This repository contains a collection of custom GitHub Actions used by Bitwarden
 
 ### Prerequisites
 
-- Node.js (version 22+ for TypeScript actions)
+- Node.js (the version in `.nvmrc`, 22+ for TypeScript actions) with Corepack
 - Python 3.13+ (for Python-based actions)
 - Docker (for containerized actions)
 
 ### Initial Setup
 
-1. **Always run `pnpm install` first** (pnpm 12.21.0, pinned via `packageManager`) in the repository root to install development dependencies including Prettier, Husky, and lint-staged.
+1. **Run `corepack enable` once** so the pnpm version pinned in each `package.json` `packageManager` field (pnpm 12.21.0, with an integrity hash) is used. Don't install pnpm globally or with `pnpm/action-setup`.
+2. **Always run `pnpm install` first** in the repository root to install development dependencies including Prettier, Husky, and lint-staged. CI installs use `pnpm install --frozen-lockfile`.
 
 ### Code Formatting and Linting
 

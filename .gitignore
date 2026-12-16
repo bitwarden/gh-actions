@@ -21,7 +21,8 @@ Thumbs.db
 
 # Node
 node_modules
-npm-debug.log
+pnpm-debug.log
+.pnpm-store
 
 # Python cache
 **/__pycache__/
@@ -35,4 +36,3 @@ gh-actions.sln
 
 # Temporary workflow artifacts
 .gh-actions-temp/
-.pnpm-store

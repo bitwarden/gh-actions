@@ -58,9 +58,10 @@ jobs:
 
 ## Development
 
-After making changes to `src/main.ts` or any dependencies, rebuild the bundle and commit the output:
+This project uses pnpm, pinned through the `packageManager` field in `package.json` and installed with [Corepack](https://nodejs.org/api/corepack.html). Use the Node version in the repository's `.nvmrc`. After making changes to `src/main.ts` or any dependencies, rebuild the bundle and commit the output:
 
 ```bash
+corepack enable
 pnpm install
 pnpm run build
 ```

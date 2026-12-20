@@ -69,7 +69,7 @@ The calling workflow must grant the following GitHub permissions to the `_respon
 
 - Supports `@claude` mentions in issue comments, PR review comments, PR reviews, and issue bodies
 - Uses a sticky comment — Claude updates a single comment rather than posting new ones
-- Loads plugins from the [Bitwarden marketplace](https://github.com/bitwarden/ai-plugins): `bitwarden-code-review`, `bitwarden-software-engineer`, `bitwarden-security-engineer`, `bitwarden-writing-tools` and `claude-config-validator`
+- Loads plugins from the [Bitwarden marketplace](https://github.com/bitwarden/ai-plugins): `bitwarden-code-review`, `bitwarden-software-engineer`, `bitwarden-security-engineer`, `bitwarden-writing-tools`, and `claude-config-validator`
 - The workflow allows GitHub comment and PR diff tools. `claude-code-action` adds file reading, file edits in the checked-out repo, and git commit and push tools.
 
 ## Special Considerations

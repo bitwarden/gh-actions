@@ -126,6 +126,7 @@ jobs:
             bitwarden-code-review@bitwarden-marketplace
             bitwarden-software-engineer@bitwarden-marketplace
             bitwarden-security-engineer@bitwarden-marketplace
+            bitwarden-writing-tools@bitwarden-marketplace
             claude-config-validator@bitwarden-marketplace
           claude_args: |
             --model opus

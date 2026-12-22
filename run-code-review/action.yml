@@ -111,6 +111,7 @@ runs:
           2. You can read files directly and use git commands to inspect changes.
           3. When your review is complete, write your final summary in markdown format to /tmp/review-summary.md.
              This file will be used to update the sticky PR comment automatically.
+          4. Before writing /tmp/review-summary.md or posting inline comments, pass your draft text to the bitwarden-writing-tools:linting-ai-prose skill and use the rewritten text it returns. Don't apply it to the files in the PR.
 
           /bitwarden-code-review:code-review
         # The built-in github server predates add_reply_to_pull_request_comment.

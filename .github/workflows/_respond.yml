@@ -126,8 +126,9 @@ jobs:
             bitwarden-code-review@bitwarden-marketplace
             bitwarden-software-engineer@bitwarden-marketplace
             bitwarden-security-engineer@bitwarden-marketplace
+            bitwarden-writing-tools@bitwarden-marketplace
             claude-config-validator@bitwarden-marketplace
           claude_args: |
             --model opus
-            --allowedTools "mcp__github_comment__update_claude_comment,mcp__github_inline_comment__create_inline_comment,Bash(gh pr diff:*),Bash(gh pr view:*)"
+            --allowedTools "mcp__github_comment__update_claude_comment,mcp__github_inline_comment__create_inline_comment,Bash(gh pr diff:*),Bash(gh pr view:*),Skill(bitwarden-writing-tools:linting-ai-prose)"
             --disallowedTools "Read(./.git/**)"

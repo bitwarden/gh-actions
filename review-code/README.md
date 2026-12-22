@@ -125,7 +125,7 @@ The calling workflow must grant the following GitHub permissions to the `_review
 - **On-demand label triggers**: Adding `ai-review` runs the current review variant; `ai-review-vnext` runs the next-generation variant. `ai-review-vnext` is only for beta testers of review changes, and only when the AI Team asks. Label triggers bypass draft status and the idempotency guard, but not the state check.
 - **Open PRs only**: Closed and merged PRs are never reviewed, regardless of labels. This covers labeling a closed PR and pushing to the head branch of one.
 - Uses a sticky comment — Claude updates a single comment rather than posting new ones
-- Loads `plugin-dev` from [Anthropic's plugin marketplace](https://github.com/anthropics/claude-plugins-official), and `bitwarden-code-review`, `bitwarden-software-engineer`, `bitwarden-security-engineer`, and `claude-config-validator` from the [Bitwarden marketplace](https://github.com/bitwarden/ai-plugins)
+- Loads `plugin-dev` from [Anthropic's plugin marketplace](https://github.com/anthropics/claude-plugins-official), and `bitwarden-code-review`, `bitwarden-software-engineer`, `bitwarden-security-engineer`, `bitwarden-writing-tools`, and `claude-config-validator` from the [Bitwarden marketplace](https://github.com/bitwarden/ai-plugins)
 - Claude's tool access includes file reading (`Read`, `Grep`, `Glob`), git history (`git diff`, `git log`, `git show`), and PR interaction (`gh pr view/diff/checks`, inline comments)
 
 ## Special Considerations

@@ -15,19 +15,20 @@ This repository contains a collection of custom GitHub Actions used by Bitwarden
 
 ### Prerequisites
 
-- Node.js (version 22+ for TypeScript actions)
+- Node.js (the version in `.nvmrc`, 22+ for TypeScript actions) with Corepack
 - Python 3.13+ (for Python-based actions)
 - Docker (for containerized actions)
 
 ### Initial Setup
 
-1. **Always run `npm install` first** in the repository root to install development dependencies including Prettier, Husky, and lint-staged.
+1. **Run `corepack enable` once** so the pnpm version pinned in each `package.json` `packageManager` field (pnpm 12.21.0, with an integrity hash) is used. Don't install pnpm globally or with `pnpm/action-setup`.
+2. **Always run `pnpm install` first** in the repository root to install development dependencies including Prettier, Husky, and lint-staged. CI installs use `pnpm install --frozen-lockfile`.
 
 ### Code Formatting and Linting
 
 - **Code formatting**: This repository uses Prettier for all file types
 - **Pre-commit hooks**: Husky is configured to run lint-staged on commit
-- **Command**: `npx prettier --cache --write --ignore-unknown .` (formats all files)
+- **Command**: `pnpm exec prettier --cache --write --ignore-unknown .` (formats all files)
 - **Automatic formatting**: Runs automatically on commit via pre-commit hook
 
 ### Workflow Linter Rules Compliance
@@ -73,7 +74,7 @@ Each action has its own test workflow in `.github/workflows/test-*.yml`:
 For TypeScript-based actions (e.g., `get-keyvault-secrets`):
 
 1. Source files are in `src/` directory
-2. **Always run `npm run build`** or `tsc` to compile TypeScript to JavaScript
+2. **Always run `pnpm run build`** or `tsc` to compile TypeScript to JavaScript
 3. Compiled output goes to `lib/` directory
 4. The `action.yml` references the compiled `lib/main.js` file
 5. **Critical**: Always commit both source AND compiled files

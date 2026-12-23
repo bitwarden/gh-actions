@@ -42,6 +42,13 @@
       "prBodyNotes": [
         "Before approving, confirm the new SHA-256 matches the `digest` GitHub reports for `EndpointProtection-amd64.deb` on the release (`gh release view <tag> -R AikidoSec/safechain-internals --json assets`) and `SHA256_AMD64_DEB` in Aikido's `install-scripts/install-endpoint-linux.sh`."
       ]
+    },
+    {
+      "description": "pnpm version changes need AppSec approval, so they are made by hand rather than by Renovate",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["packageManager"],
+      "matchDepNames": ["pnpm"],
+      "enabled": false
     }
   ],
   "regexManagers": [

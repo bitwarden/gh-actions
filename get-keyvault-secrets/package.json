@@ -16,11 +16,15 @@
   },
   "dependencies": {
     "@actions/core": "3.0.0",
-    "@azure/identity": "4.13.1",
+    "@azure/identity": "4.14.1",
     "@azure/keyvault-secrets": "4.10.0"
   },
   "repository": {
     "type": "git",
     "url": "(https://github.com/bitwarden/gh-actions.git)"
+  },
+  "packageManager": "pnpm@12.21.0+sha512.66fd8278ee28935ce951792d34367ff3af5c432a2756445823029533835b8da529bbe0be5130afd56ed0713fb8789e47bad82d93bd5ae2fe54b15562d6276ef0",
+  "engines": {
+    "node": ">=22"
   }
 }

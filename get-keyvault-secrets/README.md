@@ -58,17 +58,18 @@ jobs:
 
 ## Development
 
-After making changes to `src/main.ts` or any dependencies, rebuild the bundle and commit the output:
+This project uses pnpm, pinned through the `packageManager` field in `package.json` and installed with [Corepack](https://nodejs.org/api/corepack.html). Use the Node version in the repository's `.nvmrc`. After making changes to `src/main.ts` or any dependencies, rebuild the bundle and commit the output:
 
 ```bash
-npm install
-npm run build
+corepack enable
+pnpm install
+pnpm run build
 ```
 
 Commit the following files:
 
 - `src/main.ts` — source changes
-- `package.json` and `package-lock.json` — dependency changes
+- `package.json` and `pnpm-lock.yaml` — dependency changes
 - `dist/index.js` — compiled bundle (required for the action to run)
 - `dist/licenses.txt` — bundled dependency licenses
 - `dist/package.json` — ESM module declaration

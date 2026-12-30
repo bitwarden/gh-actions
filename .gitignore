@@ -21,7 +21,8 @@ Thumbs.db
 
 # Node
 node_modules
-npm-debug.log
+pnpm-debug.log
+.pnpm-store
 
 # Python cache
 **/__pycache__/
